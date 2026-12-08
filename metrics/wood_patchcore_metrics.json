@@ -1,0 +1,45 @@
+{
+  "category": "wood",
+  "model": {
+    "backbone": "resnet18",
+    "layers": [
+      "layer2",
+      "layer3"
+    ],
+    "input_size": 128,
+    "coreset_sampling_ratio": 0.01,
+    "num_neighbors": 9
+  },
+  "training": {
+    "normal_training_images": 198,
+    "seed": 42,
+    "engine_train_call_seconds_cpu": 40.92194599995855,
+    "anomalib_version": "2.9.0",
+    "torch_version": "2.15.0+cpu",
+    "validation_split_ratio": 0.2,
+    "validation_images": 49
+  },
+  "threshold_selection": {
+    "method": "maximum anomaly score among held-out normal training images",
+    "validation_image_threshold": 0.5,
+    "thresholds_selected_without_test_labels": true
+  },
+  "test": {
+    "image_count": 79,
+    "normal_images": 19,
+    "anomalous_images": 60,
+    "image_auroc": 0.9377192982456141,
+    "threshold": 0.5,
+    "precision": 0.9411764705882353,
+    "recall": 0.8,
+    "f1": 0.8648648648648648,
+    "true_positive": 48,
+    "false_positive": 3,
+    "false_negative": 12,
+    "true_negative": 16
+  },
+  "checkpoint": {
+    "path": "models\\wood_patchcore.ckpt",
+    "sha256": "4677a40361f1900be6b023036bc598066bb7e794292aa4c63795d9084c5102b8"
+  }
+}

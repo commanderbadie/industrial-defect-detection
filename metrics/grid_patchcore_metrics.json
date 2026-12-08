@@ -1,0 +1,45 @@
+{
+  "category": "grid",
+  "model": {
+    "backbone": "resnet18",
+    "layers": [
+      "layer2",
+      "layer3"
+    ],
+    "input_size": 128,
+    "coreset_sampling_ratio": 0.01,
+    "num_neighbors": 9
+  },
+  "training": {
+    "normal_training_images": 212,
+    "seed": 42,
+    "engine_train_call_seconds_cpu": 34.35300499992445,
+    "anomalib_version": "2.9.0",
+    "torch_version": "2.15.0+cpu",
+    "validation_split_ratio": 0.2,
+    "validation_images": 52
+  },
+  "threshold_selection": {
+    "method": "maximum anomaly score among held-out normal training images",
+    "validation_image_threshold": 0.5,
+    "thresholds_selected_without_test_labels": true
+  },
+  "test": {
+    "image_count": 78,
+    "normal_images": 21,
+    "anomalous_images": 57,
+    "image_auroc": 0.6374269005847953,
+    "threshold": 0.5,
+    "precision": 1.0,
+    "recall": 0.10526315789473684,
+    "f1": 0.1904761904761905,
+    "true_positive": 6,
+    "false_positive": 0,
+    "false_negative": 51,
+    "true_negative": 21
+  },
+  "checkpoint": {
+    "path": "models\\grid_patchcore.ckpt",
+    "sha256": "777600e99273e1232ae3b5a6ee5df82447e0bf07bc7f08a1190d39c3857421ee"
+  }
+}

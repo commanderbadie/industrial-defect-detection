@@ -1,0 +1,45 @@
+{
+  "category": "capsule",
+  "model": {
+    "backbone": "resnet18",
+    "layers": [
+      "layer2",
+      "layer3"
+    ],
+    "input_size": 128,
+    "coreset_sampling_ratio": 0.01,
+    "num_neighbors": 9
+  },
+  "training": {
+    "normal_training_images": 176,
+    "seed": 42,
+    "engine_train_call_seconds_cpu": 16.433847700012848,
+    "anomalib_version": "2.9.0",
+    "torch_version": "2.15.0+cpu",
+    "validation_split_ratio": 0.2,
+    "validation_images": 43
+  },
+  "threshold_selection": {
+    "method": "maximum anomaly score among held-out normal training images",
+    "validation_image_threshold": 0.5,
+    "thresholds_selected_without_test_labels": true
+  },
+  "test": {
+    "image_count": 132,
+    "normal_images": 23,
+    "anomalous_images": 109,
+    "image_auroc": 0.6976465895492622,
+    "threshold": 0.5,
+    "precision": 1.0,
+    "recall": 0.26605504587155965,
+    "f1": 0.4202898550724638,
+    "true_positive": 29,
+    "false_positive": 0,
+    "false_negative": 80,
+    "true_negative": 23
+  },
+  "checkpoint": {
+    "path": "models\\capsule_patchcore.ckpt",
+    "sha256": "e1f066b81a26f4d52efcb9912fab56805b593e583a5c975f62ea108109d7b311"
+  }
+}

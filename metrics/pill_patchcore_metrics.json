@@ -1,0 +1,45 @@
+{
+  "category": "pill",
+  "model": {
+    "backbone": "resnet18",
+    "layers": [
+      "layer2",
+      "layer3"
+    ],
+    "input_size": 128,
+    "coreset_sampling_ratio": 0.01,
+    "num_neighbors": 9
+  },
+  "training": {
+    "normal_training_images": 214,
+    "seed": 42,
+    "engine_train_call_seconds_cpu": 20.11589220003225,
+    "anomalib_version": "2.9.0",
+    "torch_version": "2.15.0+cpu",
+    "validation_split_ratio": 0.2,
+    "validation_images": 53
+  },
+  "threshold_selection": {
+    "method": "maximum anomaly score among held-out normal training images",
+    "validation_image_threshold": 0.5,
+    "thresholds_selected_without_test_labels": true
+  },
+  "test": {
+    "image_count": 167,
+    "normal_images": 26,
+    "anomalous_images": 141,
+    "image_auroc": 0.7427714129841789,
+    "threshold": 0.5,
+    "precision": 0.9655172413793104,
+    "recall": 0.19858156028368795,
+    "f1": 0.3294117647058824,
+    "true_positive": 28,
+    "false_positive": 1,
+    "false_negative": 113,
+    "true_negative": 25
+  },
+  "checkpoint": {
+    "path": "models\\pill_patchcore.ckpt",
+    "sha256": "7fe4009c1474ffaa6df0041f874d27c4f46550382272be2c3019cd43d89c41be"
+  }
+}

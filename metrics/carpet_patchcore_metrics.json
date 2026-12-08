@@ -1,0 +1,45 @@
+{
+  "category": "carpet",
+  "model": {
+    "backbone": "resnet18",
+    "layers": [
+      "layer2",
+      "layer3"
+    ],
+    "input_size": 128,
+    "coreset_sampling_ratio": 0.01,
+    "num_neighbors": 9
+  },
+  "training": {
+    "normal_training_images": 224,
+    "seed": 42,
+    "engine_train_call_seconds_cpu": 22.349143199971877,
+    "anomalib_version": "2.9.0",
+    "torch_version": "2.15.0+cpu",
+    "validation_split_ratio": 0.2,
+    "validation_images": 56
+  },
+  "threshold_selection": {
+    "method": "maximum anomaly score among held-out normal training images",
+    "validation_image_threshold": 0.5,
+    "thresholds_selected_without_test_labels": true
+  },
+  "test": {
+    "image_count": 117,
+    "normal_images": 28,
+    "anomalous_images": 89,
+    "image_auroc": 0.873394863563403,
+    "threshold": 0.5,
+    "precision": 0.8901098901098901,
+    "recall": 0.9101123595505618,
+    "f1": 0.8999999999999999,
+    "true_positive": 81,
+    "false_positive": 10,
+    "false_negative": 8,
+    "true_negative": 18
+  },
+  "checkpoint": {
+    "path": "models\\carpet_patchcore.ckpt",
+    "sha256": "1ad7a996f45ca4e19c1f317b3f5d52ccaf67595995502e7795a5e6d03949cdcf"
+  }
+}

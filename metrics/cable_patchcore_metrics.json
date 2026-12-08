@@ -1,0 +1,45 @@
+{
+  "category": "cable",
+  "model": {
+    "backbone": "resnet18",
+    "layers": [
+      "layer2",
+      "layer3"
+    ],
+    "input_size": 128,
+    "coreset_sampling_ratio": 0.01,
+    "num_neighbors": 9
+  },
+  "training": {
+    "normal_training_images": 180,
+    "seed": 42,
+    "engine_train_call_seconds_cpu": 52.2542285999516,
+    "anomalib_version": "2.9.0",
+    "torch_version": "2.15.0+cpu",
+    "validation_split_ratio": 0.2,
+    "validation_images": 44
+  },
+  "threshold_selection": {
+    "method": "maximum anomaly score among held-out normal training images",
+    "validation_image_threshold": 0.5,
+    "thresholds_selected_without_test_labels": true
+  },
+  "test": {
+    "image_count": 150,
+    "normal_images": 58,
+    "anomalous_images": 92,
+    "image_auroc": 0.9806034482758621,
+    "threshold": 0.5,
+    "precision": 1.0,
+    "recall": 0.8260869565217391,
+    "f1": 0.9047619047619047,
+    "true_positive": 76,
+    "false_positive": 0,
+    "false_negative": 16,
+    "true_negative": 58
+  },
+  "checkpoint": {
+    "path": "models\\cable_patchcore.ckpt",
+    "sha256": "fc27e8bbe1a9a554f2f9396e1bc94fca81b580a02d427cb45398da694b826712"
+  }
+}

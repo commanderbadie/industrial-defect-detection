@@ -1,0 +1,51 @@
+{
+  "category": "bottle",
+  "counts": {
+    "train_normal_images": 168,
+    "held_out_normal_validation_images": 41,
+    "test_images": 83,
+    "test_splits": {
+      "broken_large": 20,
+      "broken_small": 22,
+      "contamination": 21,
+      "good": 20
+    },
+    "test_defective_images": 63
+  },
+  "threshold_selection": {
+    "method": "maximum score among held-out normal train/good images; predictions use strict greater-than",
+    "validation_image_threshold": 9.238036155700684,
+    "validation_pixel_threshold": 8.643521308898926,
+    "thresholds_selected_without_test_labels": true
+  },
+  "image_level": {
+    "auroc": 0.988095238095238,
+    "precision": 0.9838709677419355,
+    "recall": 0.9682539682539683,
+    "f1": 0.976
+  },
+  "pixel_level": {
+    "auroc": 0.9661636687295883,
+    "iou": 0.32399175146208714,
+    "dice": 0.4894165709179114,
+    "evaluation_resolution": [
+      128,
+      128
+    ],
+    "map_resize": "bilinear to 128x128 PatchCore input grid",
+    "mask_resize": "nearest-neighbor to 128x128 PatchCore input grid; source masks unchanged"
+  },
+  "cpu_inference": {
+    "method": "time.perf_counter around the test Engine.predict call; includes data loading and prediction collection, excludes training, validation and artifact writing",
+    "total_seconds": 3.7294809999875724,
+    "seconds_per_image": 0.044933506023946655,
+    "images": 83
+  },
+  "false_positives": [
+    "bottle/test/good/019.png"
+  ],
+  "false_negatives": [
+    "bottle/test/contamination/003.png",
+    "bottle/test/contamination/019.png"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "category": "leather",
+  "model": {
+    "backbone": "resnet18",
+    "layers": [
+      "layer2",
+      "layer3"
+    ],
+    "input_size": 128,
+    "coreset_sampling_ratio": 0.01,
+    "num_neighbors": 9
+  },
+  "training": {
+    "normal_training_images": 196,
+    "seed": 42,
+    "engine_train_call_seconds_cpu": 21.566278100013733,
+    "anomalib_version": "2.9.0",
+    "torch_version": "2.15.0+cpu",
+    "validation_split_ratio": 0.2,
+    "validation_images": 49
+  },
+  "threshold_selection": {
+    "method": "maximum anomaly score among held-out normal training images",
+    "validation_image_threshold": 0.5,
+    "thresholds_selected_without_test_labels": true
+  },
+  "test": {
+    "image_count": 124,
+    "normal_images": 32,
+    "anomalous_images": 92,
+    "image_auroc": 1.0,
+    "threshold": 0.5,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "true_positive": 92,
+    "false_positive": 0,
+    "false_negative": 0,
+    "true_negative": 32
+  },
+  "checkpoint": {
+    "path": "models\\leather_patchcore.ckpt",
+    "sha256": "e8e12c2e88bb2c8c3c3d2f9e21da66357e3990f3311746aa8cd8c90fdaeb8c6d"
+  }
+}

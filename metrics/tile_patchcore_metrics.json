@@ -1,0 +1,45 @@
+{
+  "category": "tile",
+  "model": {
+    "backbone": "resnet18",
+    "layers": [
+      "layer2",
+      "layer3"
+    ],
+    "input_size": 128,
+    "coreset_sampling_ratio": 0.01,
+    "num_neighbors": 9
+  },
+  "training": {
+    "normal_training_images": 184,
+    "seed": 42,
+    "engine_train_call_seconds_cpu": 18.379244299954735,
+    "anomalib_version": "2.9.0",
+    "torch_version": "2.15.0+cpu",
+    "validation_split_ratio": 0.2,
+    "validation_images": 46
+  },
+  "threshold_selection": {
+    "method": "maximum anomaly score among held-out normal training images",
+    "validation_image_threshold": 0.5,
+    "thresholds_selected_without_test_labels": true
+  },
+  "test": {
+    "image_count": 117,
+    "normal_images": 33,
+    "anomalous_images": 84,
+    "image_auroc": 0.9877344877344878,
+    "threshold": 0.5,
+    "precision": 1.0,
+    "recall": 0.8452380952380952,
+    "f1": 0.9161290322580644,
+    "true_positive": 71,
+    "false_positive": 0,
+    "false_negative": 13,
+    "true_negative": 33
+  },
+  "checkpoint": {
+    "path": "models\\tile_patchcore.ckpt",
+    "sha256": "267e78d433eeda0e3bc40c10b3a96ee00c4619f447269ea4ec13935d8284c147"
+  }
+}

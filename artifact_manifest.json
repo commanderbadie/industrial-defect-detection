@@ -1,0 +1,125 @@
+{
+  "category": "bottle",
+  "checkpoint": {
+    "source": "Prior Step 9/10 PatchCore bottle checkpoint",
+    "destination": "models\\bottle_patchcore.ckpt",
+    "bytes": 11858103,
+    "sha256": "749511C5E7113D8FE2F74B567FD4003F3BFF4F767F5CF715D4B0D9B6834FACCC"
+  },
+  "metrics": {
+    "source": "Prior Step 9/10 PatchCore bottle metrics",
+    "destination": "metrics\\bottle_patchcore_metrics.json",
+    "bytes": 1601,
+    "sha256": "A34AF3A69520DC028528004913458D0104EB00A3C4C3F0BA12CCA02E1C3345C6"
+  },
+  "image_threshold": {
+    "field": "threshold_selection.validation_image_threshold",
+    "value": 9.238036155700684,
+    "calibrated_without_test_labels": true,
+    "decision": "anomalous when score > threshold"
+  },
+  "inference_smoke_tests": [
+    {
+      "source_image": "data/mvtec_ad/bottle/test/good/000.png",
+      "score": 7.8897,
+      "result": "Normal",
+      "status": "PASS",
+      "anomaly_map_shape": [
+        128,
+        128
+      ]
+    },
+    {
+      "source_image": "data/mvtec_ad/bottle/test/broken_large/000.png",
+      "score": 18.4,
+      "result": "Anomalous",
+      "status": "REVIEW",
+      "anomaly_map_shape": [
+        128,
+        128
+      ]
+    }
+  ],
+  "additional_categories": {
+    "cable": {
+      "checkpoint": "models\\cable_patchcore.ckpt",
+      "checkpoint_bytes": 11904439,
+      "checkpoint_sha256": "fc27e8bbe1a9a554f2f9396e1bc94fca81b580a02d427cb45398da694b826712",
+      "metrics": "metrics\\cable_patchcore_metrics.json",
+      "image_threshold": 0.5,
+      "threshold_selected_without_test_labels": true
+    },
+    "wood": {
+      "checkpoint": "models\\wood_patchcore.ckpt",
+      "checkpoint_bytes": 11975095,
+      "checkpoint_sha256": "4677a40361f1900be6b023036bc598066bb7e794292aa4c63795d9084c5102b8",
+      "metrics": "metrics\\wood_patchcore_metrics.json",
+      "image_threshold": 0.5,
+      "threshold_selected_without_test_labels": true
+    },
+    "hazelnut": {
+      "checkpoint": "models\\hazelnut_patchcore.ckpt",
+      "checkpoint_bytes": 12428215,
+      "checkpoint_sha256": "a3224df8f09d9650806e08982084914b9323331c2cbb256a8a394c5e6a2c4019",
+      "metrics": "metrics\\hazelnut_patchcore_metrics.json",
+      "image_threshold": 0.5,
+      "threshold_selected_without_test_labels": true
+    },
+    "grid": {
+      "checkpoint": "models\\grid_patchcore.ckpt",
+      "checkpoint_bytes": 12030391,
+      "checkpoint_sha256": "777600e99273e1232ae3b5a6ee5df82447e0bf07bc7f08a1190d39c3857421ee",
+      "metrics": "metrics\\grid_patchcore_metrics.json",
+      "image_threshold": 0.5,
+      "threshold_selected_without_test_labels": true
+    },
+    "capsule": {
+      "checkpoint": "models\\capsule_patchcore.ckpt",
+      "checkpoint_bytes": 11889143,
+      "checkpoint_sha256": "e1f066b81a26f4d52efcb9912fab56805b593e583a5c975f62ea108109d7b311",
+      "metrics": "metrics\\capsule_patchcore_metrics.json",
+      "image_threshold": 0.5,
+      "threshold_selected_without_test_labels": true
+    },
+    "carpet": {
+      "checkpoint": "models\\carpet_patchcore.ckpt",
+      "checkpoint_bytes": 12078071,
+      "checkpoint_sha256": "1ad7a996f45ca4e19c1f317b3f5d52ccaf67595995502e7795a5e6d03949cdcf",
+      "metrics": "metrics\\carpet_patchcore_metrics.json",
+      "image_threshold": 0.5,
+      "threshold_selected_without_test_labels": true
+    },
+    "metal_nut": {
+      "checkpoint": "models\\metal_nut_patchcore.ckpt",
+      "checkpoint_bytes": 11889143,
+      "checkpoint_sha256": "36c8e20294cee2905c4ee09c1250836bf98eddcf0ff53ec92e23f0deef972a51",
+      "metrics": "metrics\\metal_nut_patchcore_metrics.json",
+      "image_threshold": 0.5,
+      "threshold_selected_without_test_labels": true
+    },
+    "tile": {
+      "checkpoint": "models\\tile_patchcore.ckpt",
+      "checkpoint_bytes": 11921335,
+      "checkpoint_sha256": "267e78d433eeda0e3bc40c10b3a96ee00c4619f447269ea4ec13935d8284c147",
+      "metrics": "metrics\\tile_patchcore_metrics.json",
+      "image_threshold": 0.5,
+      "threshold_selected_without_test_labels": true
+    },
+    "pill": {
+      "checkpoint": "models\\pill_patchcore.ckpt",
+      "checkpoint_bytes": 12038071,
+      "checkpoint_sha256": "7fe4009c1474ffaa6df0041f874d27c4f46550382272be2c3019cd43d89c41be",
+      "metrics": "metrics\\pill_patchcore_metrics.json",
+      "image_threshold": 0.5,
+      "threshold_selected_without_test_labels": true
+    },
+    "leather": {
+      "checkpoint": "models\\leather_patchcore.ckpt",
+      "checkpoint_bytes": 11967479,
+      "checkpoint_sha256": "e8e12c2e88bb2c8c3c3d2f9e21da66357e3990f3311746aa8cd8c90fdaeb8c6d",
+      "metrics": "metrics\\leather_patchcore_metrics.json",
+      "image_threshold": 0.5,
+      "threshold_selected_without_test_labels": true
+    }
+  }
+}

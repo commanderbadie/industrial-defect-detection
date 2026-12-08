@@ -1,0 +1,45 @@
+{
+  "category": "hazelnut",
+  "model": {
+    "backbone": "resnet18",
+    "layers": [
+      "layer2",
+      "layer3"
+    ],
+    "input_size": 128,
+    "coreset_sampling_ratio": 0.01,
+    "num_neighbors": 9
+  },
+  "training": {
+    "normal_training_images": 313,
+    "seed": 42,
+    "engine_train_call_seconds_cpu": 51.144335100078024,
+    "anomalib_version": "2.9.0",
+    "torch_version": "2.15.0+cpu",
+    "validation_split_ratio": 0.2,
+    "validation_images": 78
+  },
+  "threshold_selection": {
+    "method": "maximum anomaly score among held-out normal training images",
+    "validation_image_threshold": 0.5,
+    "thresholds_selected_without_test_labels": true
+  },
+  "test": {
+    "image_count": 110,
+    "normal_images": 40,
+    "anomalous_images": 70,
+    "image_auroc": 0.9932142857142856,
+    "threshold": 0.5,
+    "precision": 1.0,
+    "recall": 0.8285714285714286,
+    "f1": 0.90625,
+    "true_positive": 58,
+    "false_positive": 0,
+    "false_negative": 12,
+    "true_negative": 40
+  },
+  "checkpoint": {
+    "path": "models\\hazelnut_patchcore.ckpt",
+    "sha256": "a3224df8f09d9650806e08982084914b9323331c2cbb256a8a394c5e6a2c4019"
+  }
+}
