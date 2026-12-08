@@ -1,6 +1,8 @@
 from pathlib import Path
+import base64
 import io
 import sys
+import threading
 import types
 from types import SimpleNamespace
 
@@ -9,10 +11,13 @@ import pytest
 from PIL import Image
 from streamlit.testing.v1 import AppTest
 
+import app
 from app import (
     capture_webcam_frame,
+    request_direct_inspection,
     request_inspection_history,
     request_inspection,
+    run_inspection,
 )
 from inspection import (
     CATEGORY_LABELS,
@@ -268,6 +273,136 @@ def test_streamlit_sends_rgb_png_to_inference_api(monkeypatch: pytest.MonkeyPatc
         assert posted_image.convert("RGB").getpixel((0, 0)) == image.getpixel((0, 0))
 
 
+def test_direct_inference_uses_category_checkpoint_and_validation_threshold(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    image = Image.new("RGB", (4, 3), (30, 20, 10))
+    checkpoint_path = tmp_path / "bottle.ckpt"
+    checkpoint_path.touch()
+    metrics_path = tmp_path / "bottle.json"
+    metrics_path.write_text(
+        '{"category":"bottle","threshold_selection":'
+        '{"validation_image_threshold":9.2,'
+        '"thresholds_selected_without_test_labels":true}}',
+        encoding="utf-8",
+    )
+    model = object()
+    lock = threading.RLock()
+    inference_calls: list[tuple[Image.Image, object]] = []
+    monkeypatch.setattr(
+        app,
+        "category_artifacts",
+        lambda category: (checkpoint_path, metrics_path),
+    )
+    monkeypatch.setattr(app, "load_streamlit_model", lambda path, modified: (model, lock))
+
+    def fake_inference(actual_image: Image.Image, actual_model: object) -> tuple[float, np.ndarray]:
+        inference_calls.append((actual_image, actual_model))
+        return 10.0, np.arange(12, dtype=np.float32).reshape(3, 4)
+
+    monkeypatch.setattr(app, "inspect_image_with_model", fake_inference)
+
+    result = request_direct_inspection(image, "bottle")
+
+    assert result["category"] == "bottle"
+    assert result["anomaly_score"] == 10.0
+    assert result["threshold"] == 9.2
+    assert result["result"] == "Anomalous"
+    assert result["decision"] == "REVIEW"
+    assert inference_calls == [(image, model)]
+    heatmap = Image.open(io.BytesIO(base64.b64decode(result["heatmap_png_base64"])))
+    assert heatmap.size == image.size
+
+
+def test_direct_inference_downloads_private_huggingface_checkpoint(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    local_checkpoint = tmp_path / "not-present.ckpt"
+    downloaded_checkpoint = tmp_path / "bottle_patchcore.ckpt"
+    downloaded_checkpoint.touch()
+    metrics_path = tmp_path / "bottle.json"
+    metrics_path.write_text(
+        '{"category":"bottle","threshold_selection":'
+        '{"validation_image_threshold":9.2,'
+        '"thresholds_selected_without_test_labels":true}}',
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        app,
+        "category_artifacts",
+        lambda category: (local_checkpoint, metrics_path),
+    )
+    monkeypatch.setenv("PATCHCORE_HF_REPO_ID", "owner/private-models")
+    monkeypatch.setenv("PATCHCORE_HF_FILENAME", "models/bottle_patchcore.ckpt")
+    monkeypatch.setenv("PATCHCORE_HF_REVISION", "a" * 40)
+    monkeypatch.setenv("PATCHCORE_HF_TOKEN", "test-read-only-token")
+    download_calls: list[tuple[str, str, str, str | None]] = []
+
+    def fake_download(
+        repo_id: str,
+        filename: str,
+        revision: str,
+        token: str | None,
+    ) -> str:
+        download_calls.append((repo_id, filename, revision, token))
+        return str(downloaded_checkpoint)
+
+    monkeypatch.setattr(app, "download_huggingface_checkpoint", fake_download)
+    model = object()
+    monkeypatch.setattr(app, "load_streamlit_model", lambda path, modified: (model, threading.RLock()))
+    monkeypatch.setattr(
+        app,
+        "inspect_image_with_model",
+        lambda image, loaded_model: (5.0, np.ones((2, 2), dtype=np.float32)),
+    )
+
+    result = request_direct_inspection(Image.new("RGB", (4, 3)), "bottle")
+
+    assert download_calls == [
+        ("owner/private-models", "models/bottle_patchcore.ckpt", "a" * 40, "test-read-only-token"),
+    ]
+    assert result["decision"] == "PASS"
+    assert result["threshold"] == 9.2
+
+
+def test_run_inspection_keeps_local_api_mode(monkeypatch: pytest.MonkeyPatch) -> None:
+    image = Image.new("RGB", (2, 2))
+    expected = {"decision": "PASS"}
+    calls: list[tuple[Image.Image, str, str]] = []
+    monkeypatch.setattr(
+        app,
+        "request_inspection",
+        lambda actual_image, api_url, category: (
+            calls.append((actual_image, api_url, category)) or expected
+        ),
+    )
+
+    result = run_inspection(image, "http://127.0.0.1:8000", "bottle", "api")
+
+    assert result is expected
+    assert calls == [(image, "http://127.0.0.1:8000", "bottle")]
+
+
+def test_direct_inference_reports_missing_model_configuration(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    checkpoint_path = tmp_path / "missing.ckpt"
+    metrics_path = tmp_path / "metrics.json"
+    for key in ("PATCHCORE_HF_REPO_ID", "PATCHCORE_BOTTLE_HF_REPO_ID"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setattr(
+        app,
+        "category_artifacts",
+        lambda category: (checkpoint_path, metrics_path),
+    )
+
+    with pytest.raises(RuntimeError, match="PATCHCORE_CHECKPOINT.*not included in Git"):
+        request_direct_inspection(Image.new("RGB", (2, 2)), "bottle")
+
+
 def test_webcam_frame_flows_through_the_api_upload_path(monkeypatch: pytest.MonkeyPatch) -> None:
     camera = FakeCamera(np.array([[[10, 20, 30]]], dtype=np.uint8))
     fake_cv2 = types.ModuleType("cv2")
@@ -343,6 +478,36 @@ def test_dashboard_smoke() -> None:
     assert app.selectbox[0].options == list(CATEGORY_LABELS.values())
     assert len(app.tabs) == 3
     assert [tab.label for tab in app.tabs] == ["Upload image", "Webcam", "History"]
+
+
+def test_direct_dashboard_exposes_browser_camera_and_history_limitations(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(app.st.secrets, "load_if_toml_exists", lambda: False)
+    monkeypatch.setenv("INSPECTION_MODE", "direct")
+    app_path = Path(__file__).resolve().parents[1] / "app.py"
+    dashboard = AppTest.from_file(str(app_path)).run()
+
+    assert not dashboard.exception
+    assert len(dashboard.get("camera_input")) == 1
+    assert any("does not write SQLite history" in item.value for item in dashboard.info)
+
+
+def test_direct_dashboard_reads_mode_from_streamlit_secrets(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("INSPECTION_MODE", raising=False)
+
+    def load_test_secrets() -> bool:
+        monkeypatch.setenv("INSPECTION_MODE", "direct")
+        return True
+
+    monkeypatch.setattr(app.st.secrets, "load_if_toml_exists", load_test_secrets)
+    app_path = Path(__file__).resolve().parents[1] / "app.py"
+    dashboard = AppTest.from_file(str(app_path)).run()
+
+    assert not dashboard.exception
+    assert any("in-process PatchCore model" in caption.value for caption in dashboard.caption)
 
 
 class FakeCamera:

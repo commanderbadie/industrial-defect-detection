@@ -204,6 +204,10 @@ def inspect_image(
 ) -> tuple[float, np.ndarray]:
     checkpoint_mtime_ns = checkpoint_path.stat().st_mtime_ns
     model = load_model(str(checkpoint_path), checkpoint_mtime_ns)
+    return inspect_image_with_model(image, model)
+
+
+def inspect_image_with_model(image: Image.Image, model: Any) -> tuple[float, np.ndarray]:
     with tempfile.TemporaryDirectory(prefix="bottle-inspection-") as directory:
         temporary_image = Path(directory) / "upload.png"
         image.convert("RGB").save(temporary_image, format="PNG")

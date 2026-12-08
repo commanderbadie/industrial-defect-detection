@@ -1,15 +1,15 @@
 # Industrial Defect Detection
 
-An experimental computer-vision project exploring two different industrial inspection tasks: unsupervised anomaly detection on MVTec AD bottle, cable, wood, hazelnut, grid, capsule, and carpet images, and supervised multi-label defect classification on the MSDD metal-surface dataset. The Streamlit application selects a separate PatchCore checkpoint and validation threshold for each supported MVTec category.
+An experimental computer-vision project exploring two different industrial inspection tasks: unsupervised anomaly detection on supported MVTec AD categories, and supervised multi-label defect classification on the MSDD metal-surface dataset. The Streamlit application selects a separate PatchCore checkpoint and validation threshold for each supported MVTec category.
 
 For an interview-ready walkthrough, methodology notes, demo script, and likely questions, see the [portfolio and interview guide](docs/portfolio-notes.md).
 
 ## Objectives and features
 
-- Detect anomalous bottle, cable, wood, hazelnut, grid, capsule, or carpet images using category-specific PatchCore references built from normal training images.
+- Detect anomalies in supported MVTec categories using category-specific PatchCore references built from normal training images.
 - Localize image regions with an anomaly heatmap and apply a threshold selected from held-out normal validation data.
 - Inspect an uploaded image or capture one webcam frame in Streamlit.
-- Run inference through a local FastAPI service and record timestamp, category, anomaly score, and PASS/REVIEW decision in SQLite.
+- Run inference in-process on Streamlit Community Cloud or through the optional FastAPI service; API mode records timestamp, category, anomaly score, and PASS/REVIEW decision in SQLite.
 - Preserve the separate MSDD supervised baseline as an experiment; it is not integrated into the bottle inspection application.
 
 ## Architecture
@@ -55,49 +55,27 @@ Dataset images are not included in this repository. The Step 11 baseline code, d
 - PyTorch and Anomalib PatchCore
 - Streamlit for the inspection interface
 - FastAPI and Uvicorn for inference and history endpoints
-- OpenCV for one-frame webcam capture
+- Browser-camera capture in Cloud mode and OpenCV for local API-mode capture
 - SQLite for inspection metadata
 - NumPy and Pillow for image and heatmap handling
 
 Dependencies and compatible version ranges are in [`requirements.txt`](requirements.txt). Streamlit 1.66.1 or newer is required because earlier releases cap Pillow below 13, while Anomalib 2.9.0 requires Pillow 13 or newer.
 
-## Install and run
+## Deploy to Streamlit Community Cloud
 
-Create an isolated environment from the repository root:
+Create a Community Cloud app for this repository's `main` branch with `app.py` as the entry point. In Advanced settings, select Python 3.13 to match the verified runtime. Community Cloud installs the dependencies from `requirements.txt`. After you have placed the bottle checkpoint in a private Hugging Face model repository, configure these values in the app's Secrets settings:
 
-```powershell
-py -3.13 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+```toml
+INSPECTION_MODE = "direct"
+PATCHCORE_HF_REPO_ID = "your-account/private-patchcore"
+PATCHCORE_HF_FILENAME = "models/bottle_patchcore.ckpt"
+PATCHCORE_HF_REVISION = "main"
+PATCHCORE_HF_TOKEN = "<read-only token>"
 ```
 
-Each category uses `models/<category>_patchcore.ckpt` and `metrics/<category>_patchcore_metrics.json`. The bottle paths retain the `PATCHCORE_CHECKPOINT` and `PATCHCORE_METRICS` overrides; other categories use `PATCHCORE_<CATEGORY>_CHECKPOINT` and `PATCHCORE_<CATEGORY>_METRICS` (for example, `PATCHCORE_HAZELNUT_CHECKPOINT`). Checkpoints and datasets are local, ignored artifacts and are not committed. Each image threshold comes from that category's persisted `threshold_selection.validation_image_threshold`; predictions use the strict `score > threshold` rule, and a missing or invalid threshold leaves the result unclassified and REVIEW.
+Keep the read-only token only in Community Cloud Secrets, never in Git. The app downloads the configured checkpoint into the runtime's Hugging Face cache and caches the loaded model. Pin `PATCHCORE_HF_REVISION` to a commit when you create the model repository for reproducible deployments. A local checkpoint path can instead be selected with `PATCHCORE_CHECKPOINT`. Model weights and dataset images are not stored in Git. Private hosting does not establish whether sharing a checkpoint complies with MVTec's non-commercial license; contact MVTec if unsure. Do not use a public release. The metrics path may be omitted when using the tracked bottle metrics. Other categories support `PATCHCORE_<CATEGORY>_HF_REPO_ID`, `PATCHCORE_<CATEGORY>_HF_FILENAME`, `PATCHCORE_<CATEGORY>_HF_REVISION`, `PATCHCORE_<CATEGORY>_CHECKPOINT`, and `PATCHCORE_<CATEGORY>_METRICS`. Thresholds come only from persisted validation metrics; a missing or invalid threshold displays an unclassified result and REVIEW.
 
-With the MVTec archive extracted to `data/mvtec_ad`, train the additional categories on CPU with `py -m scripts.train_patchcore_categories capsule carpet hazelnut grid`. The trainer holds out 20% of normal training images for threshold calibration and writes separate checkpoint and metrics files. Final test anomalies are used only for evaluation, never threshold tuning.
-
-Start the API and UI in separate terminals, with the environment activated in each:
-
-```powershell
-python -m uvicorn api:app --host 127.0.0.1 --port 8000
-```
-
-```powershell
-python -m streamlit run app.py
-```
-
-The UI calls `http://127.0.0.1:8000` by default; set `INSPECTION_API_URL` if needed. The API reads the checkpoint/metrics environment variables above and creates `data/inspection_history.sqlite3`; set `INSPECTION_DATABASE` to use another database path.
-
-The API exposes:
-
-- `GET /health` — service status.
-- `POST /inspect` — multipart image upload; returns score, category, result, PASS/REVIEW decision, threshold, inference time, and base64 heatmap.
-- `GET /history?limit=50` — recent inspection metadata; the Streamlit History tab displays it on request.
-
-Run the focused checks:
-
-```powershell
-python -m pytest tests/test_dashboard.py tests/test_api.py
-```
+Direct mode runs PatchCore in the Streamlit process and caches each loaded model. Image upload and browser-camera capture are supported. SQLite inspection history is only available in API mode; direct mode does not persist history. The existing API mode can be configured with `INSPECTION_MODE = "api"` and a reachable `INSPECTION_API_URL`; `localhost` on Community Cloud refers to the Cloud container, not the user's computer.
 
 ## PatchCore methodology and evaluation
 
@@ -149,9 +127,9 @@ These are different datasets, label spaces, and tasks; their scores must not be 
 
 ## Step 14–16 behavior and limitations
 
-- Uploads and webcam frames share the same RGB image preprocessing and PatchCore inference path through FastAPI. Webcam support captures a single frame and releases OpenCV resources on success and failure. Synthetic-frame tests pass; **physical webcam capture has not been verified because no connected camera was available**.
+- Uploads share the same RGB preprocessing and PatchCore inference in both modes. Community Cloud uses browser-camera capture; API mode retains one-frame OpenCV capture and releases camera resources on success and failure. Synthetic-frame tests pass, and a physical OpenCV camera frame was captured during local verification.
 - The API is a local development service with no authentication. It accepts PNG, JPEG, or BMP uploads up to 10 MiB and 40 megapixels; SQLite stores inspection metadata, not images. Do not expose it directly to untrusted networks.
-- The application supports the bottle, cable, wood, hazelnut, grid, capsule, and carpet PatchCore categories. The MSDD classifier is a separate offline baseline and is not served by this API.
+- The application selects among category-specific PatchCore models; a category cannot be inspected unless its checkpoint and validation metrics are available. The MSDD classifier is a separate offline baseline and is not served by this API.
 - Pixel localization is weaker than image-level ranking (IoU 0.3240, Dice 0.4894); two contamination examples were false negatives. These results do not establish production performance.
 - The MSDD baseline has limited test support and low exact-match accuracy. It does not produce localization maps.
 - No genuine screenshots or video were captured for this README; sample evidence is reported as actual test image paths, scores, decisions, and persisted metrics instead.
