@@ -59,7 +59,7 @@ Dataset images are not included in this repository. The Step 11 baseline code, d
 - SQLite for inspection metadata
 - NumPy and Pillow for image and heatmap handling
 
-Dependencies and compatible version ranges are in [`requirements.txt`](requirements.txt).
+Dependencies and compatible version ranges are in [`requirements.txt`](requirements.txt). Streamlit 1.66.1 or newer is required because earlier releases cap Pillow below 13, while Anomalib 2.9.0 requires Pillow 13 or newer.
 
 ## Install and run
 
@@ -82,7 +82,7 @@ python -m uvicorn api:app --host 127.0.0.1 --port 8000
 ```
 
 ```powershell
-streamlit run app.py
+python -m streamlit run app.py
 ```
 
 The UI calls `http://127.0.0.1:8000` by default; set `INSPECTION_API_URL` if needed. The API reads the checkpoint/metrics environment variables above and creates `data/inspection_history.sqlite3`; set `INSPECTION_DATABASE` to use another database path.

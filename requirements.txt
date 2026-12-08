@@ -1,9 +1,9 @@
-streamlit>=1.40,<2
+streamlit>=1.66.1,<2
 anomalib==2.9.0
 fastapi>=0.115,<1
 httpx>=0.27,<1
 opencv-python-headless>=4.10,<6
-pillow>=9,<13
+pillow>=13,<14
 python-multipart>=0.0.9,<1
 pytest>=8,<10
 requests>=2.31,<3
