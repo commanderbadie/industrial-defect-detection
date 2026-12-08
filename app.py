@@ -261,7 +261,7 @@ def show_inspection(
         return
 
     image_column, results_column = st.columns(2)
-    image_column.image(image, caption=image_caption, use_container_width=True)
+    image_column.image(image, caption=image_caption, width=300)
     result_column, status_column = results_column.columns(2)
     result_column.metric("Result", str(result.get("result", "Unclassified")))
     result_column.metric("Anomaly score", f"{float(result['anomaly_score']):.4f}")
@@ -280,10 +280,10 @@ def show_inspection(
     with Image.open(io.BytesIO(heatmap_bytes)) as heatmap:
         heatmap_image = heatmap.convert("RGB")
     st.image(
-        heatmap_image,
-        caption="Defect heatmap overlay",
-        use_container_width=True,
-    )
+    heatmap_image,
+    caption="Defect heatmap overlay",
+    width=450,
+)
 
 
 def main() -> None:
@@ -327,7 +327,7 @@ def main() -> None:
             except (OSError, Image.DecompressionBombError) as error:
                 st.error(f"Could not open the uploaded image: {error}")
             else:
-                st.image(image, caption="Uploaded image", use_container_width=True)
+                st.image(image, caption="Uploaded image", width=350)
                 if st.button("Inspect image", type="primary"):
                     show_inspection(image, api_url, "Uploaded image", category, mode)
 
